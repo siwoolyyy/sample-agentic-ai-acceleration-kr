@@ -1,14 +1,14 @@
 ﻿[Setup]
 AppId={{D244F39D-2828-4504-8291-38511F96D581}
 AppName=AWSome Gateway
-AppVersion=0.1.2
+AppVersion=0.1.3
 DefaultDirName={autopf}\AWSomeGateway
 DefaultGroupName=AWSome Gateway
 PrivilegesRequired=admin
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 OutputDir={#Out}
-OutputBaseFilename=AWSomeGatewaySetup-Windows-x64-v0.1.2
+OutputBaseFilename=AWSomeGatewaySetup-Windows-x64-v0.1.3
 Compression=lzma2
 SolidCompression=yes
 WizardStyle=modern
@@ -27,6 +27,7 @@ Name: desktop; Description: "Configure Claude Desktop for the company Gateway (a
 
 [Files]
 Source: "{#Stage}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
+Source: "90-awsome-gateway-cowork-poc.json"; DestDir: "{commonpf64}\ClaudeCode\managed-settings.d"; Tasks: desktop; Flags: ignoreversion
 
 [Icons]
 Name: "{group}\AWSome Gateway Login"; Filename: "{app}\login\GatewayLogin.exe"

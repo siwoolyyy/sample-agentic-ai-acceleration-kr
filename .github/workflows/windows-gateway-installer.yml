@@ -35,7 +35,7 @@ jobs:
       - name: Test installer in a clean Windows Sandbox-like directory
         shell: pwsh
         run: |
-          $setup = Join-Path $PWD 'dist\AWSomeGatewaySetup-Windows-x64-v0.1.2.exe'
+          $setup = Join-Path $PWD 'dist\AWSomeGatewaySetup-Windows-x64-v0.1.3.exe'
           $dest = Join-Path $env:RUNNER_TEMP 'GatewayInstallerSmoke'
           $log = Join-Path $env:RUNNER_TEMP 'gateway-install.log'
           # Apply this installer's policy on the disposable runner, verify it, then restore. No browser login.
@@ -49,10 +49,18 @@ jobs:
           $egress = Get-ItemPropertyValue -Path $policyPath -Name coworkEgressAllowedHosts
           if ($egress -cne '["*"]') { throw 'Egress wildcard policy was not applied' }
           if ((Get-Item $policyPath).GetValueKind('coworkEgressAllowedHosts') -ne 'String') { throw 'Egress policy must be REG_SZ' }
+          $models = Get-ItemPropertyValue -Path $policyPath -Name inferenceModels | ConvertFrom-Json
+          if (($models -join ',') -cne 'claude-sonnet-5-5,claude-opus-5-5') { throw 'Incorrect Desktop model order' }
+          if ((Get-ItemPropertyValue -Path $policyPath -Name toolSearchEnabled) -cne 'true' -or (Get-Item $policyPath).GetValueKind('toolSearchEnabled') -ne 'String') { throw 'Tool Search policy must be true (REG_SZ)' }
+          $pocPath = Join-Path $env:ProgramFiles 'ClaudeCode\managed-settings.d\90-awsome-gateway-cowork-poc.json'
+          $poc = Get-Content -Raw $pocPath | ConvertFrom-Json
+          if ($poc.parentSettingsBehavior -cne 'merge' -or $poc.env.CLAUDE_CODE_SUBAGENT_MODEL -cne 'claude-haiku-5-5' -or $poc.env.CLAUDE_CODE_SUBAGENT_MODEL_FORCE -cne '1' -or $poc.autoCompactEnabled -ne $true -or $poc.autoCompactWindow -ne 100000) { throw 'Cowork PoC policy is incorrect' }
           $p = Start-Process -FilePath (Join-Path $dest 'unins000.exe') -ArgumentList @('/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART') -Wait -PassThru
           if ($p.ExitCode -ne 0) { throw 'Uninstall failed' }
+          if (Test-Path $pocPath) { throw 'Installer-owned Cowork PoC file was not removed' }
           if (Test-Path $policyPath) {
-            if ((Get-Item $policyPath).GetValueNames() -contains 'coworkEgressAllowedHosts') { throw 'Installer-owned egress policy was not removed' }
+            $names = (Get-Item $policyPath).GetValueNames()
+            if ($names -contains 'coworkEgressAllowedHosts' -or $names -contains 'toolSearchEnabled') { throw 'Installer-owned Desktop policy was not removed' }
           }
       - uses: actions/upload-artifact@v4
         with:

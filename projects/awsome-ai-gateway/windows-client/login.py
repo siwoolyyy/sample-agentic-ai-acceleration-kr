@@ -36,7 +36,7 @@ def main():
                     stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,
                     timeout=45,creationflags=subprocess.CREATE_NO_WINDOW)
                 if result.returncode:raise ValueError('로그인은 됐지만 키 발급이 실패했습니다. IT 담당자에게 문의하세요. 코드 '+str(result.returncode))
-                events.put((True,'연결 완료! Claude를 완전히 종료한 뒤 다시 실행하고 Haiku 모델로 대화해 보세요.'))
+                events.put((True,'연결 완료! Claude를 완전히 종료한 뒤 다시 실행하고 Sonnet 5.5로 새 대화를 시작해 보세요.'))
             except Exception as exc:events.put((False,str(exc)))
         threading.Thread(target=worker,daemon=True).start()
     def logout():
