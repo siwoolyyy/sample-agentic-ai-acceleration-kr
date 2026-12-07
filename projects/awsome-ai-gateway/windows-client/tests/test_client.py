@@ -58,6 +58,7 @@ class ClientTests(unittest.TestCase):
             clientlib.install_policy(self.root);clientlib.install_policy(self.root)
             self.assertEqual(w.values['inferenceCredentialHelperTtlSec'],[1800,4])
             self.assertEqual(json.loads(w.values['inferenceModels'][0]),['haiku-test'])
+            self.assertEqual(w.values['toolSearchEnabled'], ['true', w.REG_SZ])
             self.assertIn('Program Files',w.values['inferenceCredentialHelper'][0])
             w.values['inferenceGatewayBaseUrl']=['https://new-admin.example.com',1]
             with self.assertRaises(ValueError):clientlib.install_policy(self.root)

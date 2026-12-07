@@ -43,6 +43,7 @@ def policy(config, root=None):
         inferenceGatewayAuthScheme='bearer',
         inferenceCredentialHelper=str((root or root_dir())/'helper/api-key-helper.exe'),
         inferenceCredentialHelperTtlSec=1800, inferenceModels=json.dumps(config['models']),
+        toolSearchEnabled='true',
         coworkEgressAllowedHosts=json.dumps(['*']))
 
 
